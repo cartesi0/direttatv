@@ -1,0 +1,7 @@
+.venv/
+.profilo-diretta/
+.profilo-tabellone/
+__pycache__/
+*.pyc
+dist/
+

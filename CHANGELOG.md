@@ -1,0 +1,34 @@
+# Cronologia delle modifiche
+
+## Ordinamento per stato
+
+- Introdotte le sezioni In corso, In programma e Concluse, in quest’ordine.
+- Raggruppati gli incontri per stato, area e campionato. Ordinati per orario gli incontri in programma di ogni gruppo.
+- Indicata con «segue» la prosecuzione dello stesso blocco su un’altra pagina. Verificato un ciclo con 252 incontri senza duplicati o omissioni.
+
+## Gol, marcatori e logo
+
+- Aggiunto un riquadro animato con zoom, stemmi, punteggio e squadra che ha segnato. Gli avvisi simultanei sono mostrati in sequenza, anche per partite di altre pagine.
+- Aggiunti il nome del marcatore e il minuto, associati al punteggio esatto del gol nel dettaglio Diretta.it. Previsto un ricaricamento quando il dettaglio arriva in ritardo.
+- Sostituito il titolo testuale con il logo SVG Diretta.it fornito dall’utente.
+
+## Tabellone grafite e giallo
+
+- Adottati il tema grafite e giallo, gli stemmi e punteggi più grandi.
+- Passaggio dalla schermata unica a un massimo di tre pagine adattive, con rotazione ogni 40 secondi.
+- Portato l’aggiornamento degli eventi a 10 secondi.
+- Aggiunta l’apertura automatica dei campionati chiusi su Diretta.it per acquisire anche le partite caricate all’espansione.
+
+## Avvio locale su Windows
+
+- Evoluzione da istantanea HTML e snippet a server locale autonomo. La fase intermedia con estensione è stata sostituita da una finestra sorgente controllata dal programma.
+- Migliorata la compatibilità della pagina con browser Chromium meno recenti.
+- Aggiunto l’avvio di Chrome a schermo intero sul secondo monitor. Attivate le protezioni standard del browser e introdotto un profilo temporaneo per il tabellone, così Chrome non chiede di ripristinare la sessione precedente.
+
+## Prototipo iniziale
+
+- Estratti 115 incontri e 32 competizioni dall’HTML fornito.
+- Creato il primo tabellone 16:9 con campionati, squadre, stemmi, orari, punteggi e stati. Passaggio iniziale dalla paginazione a una schermata unica su richiesta.
+
+La cronologia riassume il lavoro precedente all’importazione del progetto in GitHub.
+

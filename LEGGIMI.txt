@@ -1,0 +1,33 @@
+TABELLONE TV LOCALE PER WINDOWS
+
+1. Estrai tutti i file dello ZIP in una cartella.
+2. Fai doppio clic su Avvia-tabellone.cmd. Servono Python 3 e Google Chrome.
+   Al primo avvio, se Playwright manca, lo script lo installa nella cartella
+   del tabellone. Quel passaggio richiede Internet.
+3. Il programma apre Diretta.it in una finestra separata di Edge, se
+   disponibile, e avvia Google Chrome a schermo intero sul secondo monitor.
+   Se c'e' un solo monitor attivo, Chrome si apre su quello principale.
+4. Lascia aperta la finestra sorgente. Puoi usarla per gestire eventuali
+   richieste del sito, come il consenso ai cookie.
+5. Per spegnere il server, premi Ctrl+C nella finestra del programma.
+
+Indirizzo del tabellone: http://127.0.0.1:17866/
+Puoi aprirlo anche a mano in Chrome. Il server risponde solo su questo PC.
+
+Il programma legge ogni dieci secondi gli incontri che Diretta.it rende
+disponibili nella home del browser e apre in automatico i campionati chiusi.
+Il tabellone locale si aggiorna da solo,
+raggruppa gli incontri per stato e campionato: In corso, In programma,
+Concluse. Un campionato puo' comparire in sezioni diverse; ogni partita
+compare una sola volta nell'elenco. Il tabellone usa fino a tre pagine.
+In presenza di piu' pagine, il tabellone cambia pagina ogni 40 secondi.
+Se la fonte si interrompe, il tabellone conserva l'ultimo elenco ricevuto
+e segnala l'attesa quando smette di ricevere dati. Se chiudi la finestra
+sorgente, riavvia il programma per riprendere la lettura.
+
+
+
+Quando cambia il punteggio di una partita in corso, il riquadro GOL mostra
+il nome e il minuto del marcatore se sono disponibili nel dettaglio della
+partita. Se il dettaglio manca, l'avviso mostra squadre e nuovo punteggio.
+
