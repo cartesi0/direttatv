@@ -25,7 +25,8 @@ function mountBoard(root, snapshot, readLive, close) {
   const priorityHeader = make('div', 'panel-header');
   const allHeader = make('div', 'panel-header');
   const pageLabel = make('span', 'page-label');
-  priorityHeader.append(make('h2', '', 'Dirette principali'));
+  const livePageLabel = make('span', 'page-label');
+  priorityHeader.append(make('h2', '', 'Dirette in corso'), livePageLabel);
   allHeader.append(make('h2', '', 'Tutti gli eventi'), pageLabel);
   priorityPanel.append(priorityHeader, priorityBody);
   allPanel.append(allHeader, allBody);
@@ -47,6 +48,8 @@ function mountBoard(root, snapshot, readLive, close) {
   let pageIndex = 0;
   let pageCount = 1;
   let rotation;
+  let livePageIndex = 0;
+  let liveRotation;
   let lastSnapshot = '';
   let lastChange = '';
   let goalTimer;
@@ -167,11 +170,22 @@ function mountBoard(root, snapshot, readLive, close) {
       });
   }
 
-  const priorityLimit = 6;
-  const pageSize = 8;
+  const priorityLimit = 10;
+  const fixedLiveCount = 4;
+  const pageLimit = 14;
+  const panelCapacity = 43.2;
+
+  function panelDimensions(panel) {
+    const style = getComputedStyle(panel);
+    return ['--event-row', '--league-heading', '--league-gap']
+      .map(property => Number(style.getPropertyValue(property)));
+  }
+
+  const priorityDimensions = panelDimensions(priorityPanel);
+  const allDimensions = panelDimensions(allPanel);
   const majorLeagues = new Map([
-    ['INGHILTERRA', /^Premier League(?:\s|$)/i], ['SPAGNA', /^LaLiga(?:\s|$)/i],
-    ['GERMANIA', /^Bundesliga(?:\s|$)/i], ['FRANCIA', /^Ligue 1(?:\s|$)/i]
+    ['INGHILTERRA', /^Premier League(?: - |$)/i], ['SPAGNA', /^LaLiga(?: - |$)/i],
+    ['GERMANIA', /^Bundesliga(?: - |$)/i], ['FRANCIA', /^Ligue 1(?: - |$)/i]
   ]);
 
   function eventState(row) {
@@ -183,7 +197,7 @@ function mountBoard(root, snapshot, readLive, close) {
 
   function priorityRank(row) {
     if (row.pinned) return 0;
-    if (row.region === 'ITALIA' && /^Serie [AB](?:\s|$)/i.test(row.league)) return 1;
+    if (row.region === 'ITALIA' && /^Serie [AB](?: - |$)/i.test(row.league)) return 1;
     if (row.region === 'EUROPA' && /^(?:Champions League|Europa League|Conference League)(?:\s|$)/i.test(row.league)) return 1;
     return majorLeagues.get(row.region)?.test(row.league) ? 2 : 3;
   }
@@ -229,19 +243,65 @@ function mountBoard(root, snapshot, readLive, close) {
     body.appendChild(chunk);
   }
 
+  function packMatches(events, limit, [rowHeight, headingHeight, gap], fixed = []) {
+    const pages = [];
+    const fixedGroups = new Set(fixed.map(groupKey));
+    const fixedHeight = fixed.length * rowHeight
+      + fixedGroups.size * headingHeight + Math.max(0, fixedGroups.size - 1) * gap;
+    let groups = new Set(fixedGroups);
+    let start = 0;
+    let height = fixedHeight;
+    for (const [index, row] of events.entries()) {
+      const key = groupKey(row);
+      const groupHeight = () => groups.has(key) ? 0 : headingHeight + (groups.size ? gap : 0);
+      if (index > start && (fixed.length + index - start >= limit || height + rowHeight + groupHeight() > panelCapacity)) {
+        pages.push({start, events: fixed.concat(events.slice(start, index))});
+        start = index;
+        groups = new Set(fixedGroups);
+        height = fixedHeight;
+      }
+      height += rowHeight + groupHeight();
+      groups.add(key);
+    }
+    if (events.length || fixed.length) pages.push({start, events: fixed.concat(events.slice(start))});
+    return pages;
+  }
+
+  let livePages = [];
   let listedRows = [];
+  let pages = [];
   function renderPage() {
-    const offset = pageIndex * pageSize;
-    renderPanel(allBody, listedRows.slice(offset, offset + pageSize), listedRows[offset - 1], 'Nessun incontro da mostrare');
+    const page = pages[pageIndex];
+    renderPanel(allBody, page?.events || [], page ? listedRows[page.start - 1] : null, 'Nessun incontro da mostrare');
     pageLabel.textContent = 'Pagina ' + (pageIndex + 1) + ' / ' + pageCount;
+  }
+
+  function renderLivePage() {
+    const page = livePages[livePageIndex];
+    renderPanel(priorityBody, sortMatches(page?.events || []), null, 'Nessuna partita in corso');
+    livePageLabel.hidden = livePages.length < 2;
+    livePageLabel.textContent = 'Pagina ' + (livePageIndex + 1) + ' / ' + livePages.length;
   }
 
   function render() {
     const live = rows.filter(row => eventState(row) === 0);
-    const priority = live.sort((a, b) => priorityRank(a) - priorityRank(b)).slice(0, priorityLimit);
-    renderPanel(priorityBody, sortMatches(priority), null, 'Nessuna partita in corso');
+    const priority = live.sort((a, b) => priorityRank(a) - priorityRank(b));
+    const featured = priority.slice(0, fixedLiveCount);
+    livePages = packMatches(sortMatches(priority.slice(fixedLiveCount)), priorityLimit, priorityDimensions, featured);
+    livePageIndex = Math.min(livePageIndex, Math.max(0, livePages.length - 1));
+    renderLivePage();
+    if (livePages.length > 1 && !liveRotation) {
+      liveRotation = setInterval(() => {
+        livePageIndex = (livePageIndex + 1) % livePages.length;
+        renderLivePage();
+      }, 15000);
+    } else if (livePages.length < 2 && liveRotation) {
+      clearInterval(liveRotation);
+      liveRotation = undefined;
+    }
     listedRows = sortMatches(rows);
-    pageCount = Math.max(1, Math.ceil(listedRows.length / pageSize));
+    pages = packMatches(listedRows, pageLimit, allDimensions);
+    pageCount = Math.max(1, pages.length);
     pageIndex = Math.min(pageIndex, pageCount - 1);
     renderPage();
 
@@ -303,6 +363,7 @@ function mountBoard(root, snapshot, readLive, close) {
   return () => {
     clearInterval(refreshing);
     clearInterval(rotation);
+    clearInterval(liveRotation);
     clearTimeout(goalTimer);
     frame.remove();
   };

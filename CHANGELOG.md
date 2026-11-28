@@ -1,5 +1,12 @@
 # Cronologia delle modifiche
 
+## Più partite visibili a colpo d’occhio
+
+- Righe e intestazioni più compatte per mostrare fino a dieci dirette e fino a quattordici partite per pagina.
+- Le quattro dirette prioritarie restano visibili a sinistra. Le altre partite in corso ruotano negli spazi rimasti ogni 15 secondi, con un contatore dedicato.
+- Il programma calcola lo spazio occupato dalle intestazioni prima di impaginare gli incontri. Punteggi e minuti restano in evidenza.
+- La selezione delle dirette distingue le principali leghe senior dalle omonime competizioni giovanili.
+
 ## Testo più grande per la TV
 
 - Ingranditi i nomi delle squadre, i punteggi e gli stati in entrambe le metà del tabellone.

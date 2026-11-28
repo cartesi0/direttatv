@@ -16,10 +16,11 @@ Puoi aprirlo anche a mano in Chrome. Il server risponde solo su questo PC.
 
 Il programma legge ogni dieci secondi gli incontri che Diretta.it rende
 disponibili nella home del browser e apre in automatico i campionati chiusi.
-Il tabellone locale si aggiorna ogni 10 secondi. A sinistra mostra fino
-a sei dirette principali. A destra mostra l'elenco completo, fino a otto
-partite per pagina. Il contatore delle pagine e' in alto a destra.
-Cambia pagina ogni 40 secondi soltanto la meta' destra.
+Il tabellone locale si aggiorna ogni 10 secondi. A sinistra mostra
+fino a dieci partite in corso: quattro dirette prioritarie restano fisse,
+le altre ruotano ogni 15 secondi. A destra mostra l'elenco completo, fino
+a quattordici partite per pagina, e cambia pagina ogni 40 secondi.
+I contatori delle pagine sono in alto nei rispettivi riquadri.
 Se la fonte si interrompe, il tabellone conserva l'ultimo elenco ricevuto
 e segnala l'attesa quando smette di ricevere dati. Se chiudi la finestra
 sorgente, riavvia il programma per riprendere la lettura.
