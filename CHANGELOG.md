@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Capienza fino a 20 dirette e 25 incontri
+
+- Ridotte righe e intestazioni per arrivare a venti dirette a sinistra e venticinque incontri per pagina a destra, in base allo spazio disponibile.
+- Le quattro dirette prioritarie restano visibili. Il cambio pagina resta a 15 secondi a sinistra e 40 a destra.
+
 ## Ancora più incontri sulle due metà
 
 - Portato il limite a tredici dirette a sinistra e diciotto incontri per pagina a destra, in base allo spazio occupato dai campionati.
