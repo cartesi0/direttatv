@@ -9,7 +9,7 @@ function mountBoard(root, snapshot, readLive, close) {
   const screen = make('div', 'screen');
   const layout = make('div', 'layout');
   const header = make('header');
-  const title = make('div');
+  const title = make('div', 'board-brand');
   const mode = make('div', 'mode');
   const badge = make('span', 'mark', readLive ? 'DOM IN DIRETTA' : 'ISTANTANEA STATICA');
   badge.dataset.live = Boolean(readLive);
@@ -34,13 +34,12 @@ function mountBoard(root, snapshot, readLive, close) {
   const footer = make('footer');
   const summary = make('span');
   footer.append(summary);
-  header.append(title, toolbar);
+  const goalNotice = make('aside', 'goal-notice');
+  goalNotice.setAttribute('role', 'status');
+  goalNotice.setAttribute('aria-live', 'polite');
+  header.append(title, goalNotice, toolbar);
   layout.append(header, matches, footer);
-  const goalLayer = make('aside', 'goal-layer');
-  goalLayer.hidden = true;
-  goalLayer.setAttribute('role', 'status');
-  goalLayer.setAttribute('aria-live', 'polite');
-  screen.append(layout, goalLayer);
+  screen.append(layout);
   frame.append(screen);
   root.append(frame);
 
@@ -124,24 +123,23 @@ function mountBoard(root, snapshot, readLive, close) {
     const {row, scoringSide} = goalQueue.shift();
     const card = make('div', 'goal-card');
     const heading = make('div', 'goal-heading', 'GOL!');
-    const competition = make('div', 'goal-league', [row.league, row.stage].filter(Boolean).join(' · '));
+    const detail = make('div', 'goal-detail', [row.league, row.stage].filter(Boolean).join(' · '));
     const fixture = make('div', 'goal-fixture');
     const home = team(row.home, 'home');
     const away = team(row.away, 'away');
     if (scoringSide === 'home') home.classList.add('scoring-team');
     if (scoringSide === 'away') away.classList.add('scoring-team');
     fixture.append(home, make('div', 'goal-score', row.homeScore + ' – ' + row.awayScore), away);
-    card.append(heading, competition, fixture);
-    goalLayer.textContent = '';
-    goalLayer.append(card);
-    goalLayer.hidden = false;
+    const content = make('div', 'goal-content');
+    content.append(fixture, detail);
+    card.append(heading, content);
+    goalNotice.append(card);
     const minimumEnd = Date.now() + 4000;
     function closeAfter(delay) {
       clearTimeout(goalTimer);
       goalTimer = setTimeout(() => {
         goalTimer = undefined;
-        goalLayer.hidden = true;
-        goalLayer.textContent = '';
+        card.remove();
         showNextGoal();
       }, delay);
     }
@@ -149,22 +147,18 @@ function mountBoard(root, snapshot, readLive, close) {
     const lookup = Boolean(readLive && row.matchUrl && ['127.0.0.1', 'localhost'].includes(window.location.hostname));
     closeAfter(lookup ? 14500 : 4000);
     if (!lookup) return;
-    const scorerLine = make('div', 'goal-scorer goal-scorer-pending', 'Marcatore in aggiornamento');
-    card.insertBefore(scorerLine, fixture);
     const params = new URLSearchParams({id: row.id, home: row.homeScore, away: row.awayScore});
     fetch('/api/marcatore?' + params, {cache: 'no-store'})
       .then(response => response.ok ? response.json() : null)
       .catch(() => null)
       .then(scorer => {
-        if (goalLayer.firstElementChild !== card) return;
+        if (goalNotice.firstElementChild !== card) return;
         const remaining = minimumEnd - Date.now();
         if (scorer?.name) {
-          const label = [scorer.name, scorer.minute].filter(Boolean).join(' · ');
-          scorerLine.textContent = label;
-          scorerLine.classList.remove('goal-scorer-pending');
+          detail.textContent = [scorer.name, scorer.minute, row.league].filter(Boolean).join(' · ');
+          detail.classList.add('goal-scorer');
           closeAfter(Math.max(remaining, 3000));
         } else {
-          scorerLine.remove();
           closeAfter(Math.max(remaining, 0));
         }
       });

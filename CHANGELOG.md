@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Avvisi gol nella fascia superiore
+
+- Spostato l’avviso GOL! nella testata. La fascia mostra squadre, stemmi, punteggio e, se disponibile, marcatore e minuto.
+- Le due colonne restano visibili durante l’avviso e continuano a ruotare.
+
 ## Pagine a rotazione più rapida
 
 - Il cambio pagina avviene ogni 10 secondi a sinistra e ogni 20 secondi a destra. L’aggiornamento dei risultati resta a 10 secondi.
