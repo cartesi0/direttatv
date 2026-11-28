@@ -88,6 +88,7 @@ function mountBoard(root, snapshot, readLive, close) {
     match.dataset.eventId = row.id;
     const hasScore = [row.homeScore, row.awayScore].some(value => value && value !== '-');
     const score = make('div', 'score', hasScore ? (row.homeScore || '–') + ':' + (row.awayScore || '–') : '—');
+    score.dataset.wide = String(score.textContent.length > 4);
     const detail = [row.stage, row.time].filter(Boolean).join(' · ');
     const status = make('span', 'status', detail || (row.live ? 'In corso' : '—'));
     status.title = detail;

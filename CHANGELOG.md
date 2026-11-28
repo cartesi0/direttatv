@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Testo più grande per la TV
+
+- Ingranditi i nomi delle squadre, i punteggi e gli stati in entrambe le metà del tabellone.
+- I nomi lunghi possono occupare due righe. Restano i limiti di sei dirette principali e otto incontri per pagina.
+
 ## Download pubblico senza accesso
 
 - Il BAT clona e aggiorna DirettaTV tramite l’indirizzo HTTPS pubblico, senza richiedere credenziali.

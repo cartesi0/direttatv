@@ -59,17 +59,24 @@ footer{border-top:1px solid #505158;color:#e6e5e2;font-size:calc(1.02 * var(--sc
 
 .goal-scorer-pending{color:#e6e5e2;font-size:calc(1.55 * var(--screen-unit));font-weight:650}
 
-.event-state:not([data-state="0"]) .region{color:#f1f0eb}
 .matches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;overflow:hidden}
-.events-panel{min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-rows:calc(3.3 * var(--screen-unit)) minmax(0,1fr);font-size:calc(1.48 * var(--screen-unit));--row-height:calc(4.45 * var(--screen-unit));--league-height:calc(2.13 * var(--screen-unit))}
+.events-panel{min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-rows:calc(3.3 * var(--screen-unit)) minmax(0,1fr);font-size:calc(1.9 * var(--screen-unit));--row-height:calc(4.45 * var(--screen-unit));--league-height:calc(2.13 * var(--screen-unit));--score-size:calc(2.3 * var(--screen-unit));--status-size:calc(1.46 * var(--screen-unit))}
 .priority-panel{padding-right:calc(.9 * var(--screen-unit));border-right:2px solid #686765}
-.all-panel{padding-left:calc(.9 * var(--screen-unit));font-size:calc(1.28 * var(--screen-unit));--row-height:calc(3.32 * var(--screen-unit));--league-height:calc(1.79 * var(--screen-unit))}
+.all-panel{padding-left:calc(.9 * var(--screen-unit));font-size:calc(1.65 * var(--screen-unit));--row-height:calc(3.32 * var(--screen-unit));--league-height:calc(1.79 * var(--screen-unit));--score-size:calc(2.03 * var(--screen-unit));--status-size:calc(1.37 * var(--screen-unit))}
 .panel-header{min-width:0;display:flex;align-items:flex-start;justify-content:space-between;gap:calc(.65 * var(--screen-unit))}
 .panel-header h2{margin:0;font-size:calc(2.2 * var(--screen-unit));line-height:1.1;font-weight:850;text-transform:uppercase}
 .priority-panel h2{color:#ffda45}
 .page-label{flex-shrink:0;margin-top:calc(.06 * var(--screen-unit));padding:calc(.24 * var(--screen-unit)) calc(.6 * var(--screen-unit));border-radius:calc(.34 * var(--screen-unit));background:#ffda45;color:#171717;font-size:calc(1.12 * var(--screen-unit));font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .panel-events{display:flex;flex-direction:column;gap:calc(.33 * var(--screen-unit));min-height:0;overflow:hidden}
 .panel-events .competition{flex-shrink:0}
+.panel-events .match{grid-template-columns:minmax(0,1fr) calc(4.45 * var(--screen-unit)) minmax(0,1fr) calc(4.55 * var(--screen-unit));gap:calc(.48 * var(--screen-unit));padding:0 calc(.48 * var(--screen-unit))}
+.panel-events .team{gap:calc(.32 * var(--screen-unit));font-weight:750}
+.panel-events .team-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:.98}
+.panel-events .score{font-size:var(--score-size);line-height:1.05;padding:.1em 0}
+.panel-events .score[data-wide=true]{font-size:calc(var(--score-size) * .8)}
+.panel-events .status{font-size:var(--status-size);text-align:right}
+.panel-events .league{font-size:calc(1.36 * var(--screen-unit))}
+.panel-events .region{font-size:calc(1 * var(--screen-unit))}
 .all-panel .league{background:#3b3d43;color:#fff}
 .all-panel .region{color:#f1f0eb}
 .panel-events .empty{margin:calc(1 * var(--screen-unit)) 0 0;text-align:left;font-size:calc(1.4 * var(--screen-unit))}
@@ -177,6 +184,7 @@ function mountBoard(root, snapshot, readLive, close) {
     match.dataset.eventId = row.id;
     const hasScore = [row.homeScore, row.awayScore].some(value => value && value !== '-');
     const score = make('div', 'score', hasScore ? (row.homeScore || '–') + ':' + (row.awayScore || '–') : '—');
+    score.dataset.wide = String(score.textContent.length > 4);
     const detail = [row.stage, row.time].filter(Boolean).join(' · ');
     const status = make('span', 'status', detail || (row.live ? 'In corso' : '—'));
     status.title = detail;
