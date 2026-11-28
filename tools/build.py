@@ -23,13 +23,8 @@ css = css.replace('width:min(100%,177.7778vh);aspect-ratio:16/9;container-type:i
 css = re.sub(r'(-?(?:\d+(?:\.\d+)?|\.\d+))cqw', r'calc(\1 * var(--screen-unit))', css)
 css = css.replace('.logo:has(img:not([hidden])) span', '.logo.loaded span')
 css = css.replace('.frame{width:', '.frame{align-items:center;justify-items:center;width:')
-app = app.replace("+ 'cqw'", "+ ' * var(--screen-unit))'")
-app = app.replace("unit + ' * var(--screen-unit))'", "'calc(' + unit + ' * var(--screen-unit))'")
 app = app.replace("text +", "'calc(' + text +")
 app = app.replace("        image.src = url.href;", "        image.addEventListener('load', () => logo.classList.add('loaded'), {once: true});\n        image.src = url.href;")
-app = app.replace("matches.replaceChildren(chunk);", "matches.textContent = '';\n    matches.appendChild(chunk);")
-app = app.replace("chunk.replaceChildren(make", "chunk.appendChild(make").replace("if (!rows.length) chunk.appendChild(make", "if (!rows.length) { chunk.textContent = ''; chunk.appendChild(make")
-app = app.replace("'Nessun incontro presente nel DOM'));", "'Nessun incontro presente nel DOM')); }")
 
 app = app.replace("root.host : document.documentElement", "(root.host || document.documentElement) : document.documentElement")
 app = app.replace("  function refresh() {\n    const current = readLive();", """  let fetching = false;
@@ -46,7 +41,6 @@ app = app.replace("  function refresh() {\n    const current = readLive();", """
     }""")
 app = app.replace("'DOM IN DIRETTA'", "'DIRETTA.IT · LIVE'").replace("'FONTE NON DISPONIBILE'", "'IN ATTESA DI DIRETTA.IT'")
 app = app.replace("'· Ultimi dati conservati'", "lastSnapshot ? '· Ultimi dati conservati' : '· Controlla la finestra sorgente di Diretta.it'")
-app = app.replace("'Nessun incontro presente nel DOM'", "'Nessun incontro da mostrare'")
 app = app.replace("'· Ultima variazione rilevata '", "'· Ultima variazione ricevuta '")
 assert 'await readLive()' in app
 (folder / 'index.html').write_text(f'''<!doctype html>
@@ -86,5 +80,6 @@ mountBoard(document.body, [], async () => {{
 </body>
 </html>
 ''', encoding='utf-8')
+
 
 

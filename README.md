@@ -13,9 +13,10 @@ Il tabellone è disponibile su [127.0.0.1:17866](http://127.0.0.1:17866/). Chrom
 
 ## Ordine e aggiornamenti
 
-- Le sezioni seguono l’ordine **In corso**, **In programma**, **Concluse**. L’intervallo rientra tra le partite in corso.
-- Ogni sezione raggruppa le partite per campionato e area geografica. Dentro ciascun campionato, le partite in programma sono ordinate per orario. Un campionato può comparire in più sezioni e ogni partita occupa una sola riga.
-- Il tabellone usa da una a tre pagine in base allo spazio. Quando un campionato prosegue sulla pagina successiva nello stesso stato, l’intestazione riporta «segue». La rotazione avviene ogni 40 secondi e l’elenco si aggiorna ogni 10 secondi.
+- **Dirette principali, a sinistra.** Fino a sei partite in corso, intervallo incluso, raggruppate per campionato. La selezione privilegia i campionati fissati su Diretta.it, poi Serie A, Serie B e le principali coppe europee, quindi le principali leghe inglese, spagnola, tedesca e francese. A parità di priorità vale l’ordine della sorgente.
+- **Tutti gli eventi, a destra.** L’elenco completo mostra fino a otto partite per pagina. L’indicatore «Pagina X / Y» è in alto e la pagina cambia ogni 40 secondi. Le partite in corso precedono quelle in programma e quelle concluse. Le partite in programma sono ordinate per orario all’interno del campionato. Se un gruppo prosegue, la pagina successiva ripete l’intestazione con «segue».
+- I punteggi delle due metà si aggiornano ogni 10 secondi. La rotazione interessa soltanto la metà destra. Una partita in evidenza può comparire a sinistra e nella lista completa a destra. Le partite non si ripetono nella rotazione di destra finché l’elenco rimane invariato.
+- Nei giorni affollati aumentano le pagine. Con 1.200 incontri, il giro a destra richiede 150 pagine e dura circa 100 minuti.
 - Quando il punteggio aumenta durante una partita, compare l’avviso **GOL!** con zoom, stemmi e nuovo punteggio. Il programma aggiunge marcatore e minuto se li trova nel dettaglio della partita con quel punteggio. Se il dettaglio tarda, lo ricarica una volta.
 - Il programma apre le sezioni chiuse della home attraverso i normali controlli del sito. Se la sorgente si ferma, il tabellone mostra un avviso e conserva l’ultimo elenco ricevuto.
 

@@ -16,11 +16,10 @@ Puoi aprirlo anche a mano in Chrome. Il server risponde solo su questo PC.
 
 Il programma legge ogni dieci secondi gli incontri che Diretta.it rende
 disponibili nella home del browser e apre in automatico i campionati chiusi.
-Il tabellone locale si aggiorna da solo,
-raggruppa gli incontri per stato e campionato: In corso, In programma,
-Concluse. Un campionato puo' comparire in sezioni diverse; ogni partita
-compare una sola volta nell'elenco. Il tabellone usa fino a tre pagine.
-In presenza di piu' pagine, il tabellone cambia pagina ogni 40 secondi.
+Il tabellone locale si aggiorna ogni 10 secondi. A sinistra mostra fino
+a sei dirette principali. A destra mostra l'elenco completo, fino a otto
+partite per pagina. Il contatore delle pagine e' in alto a destra.
+Cambia pagina ogni 40 secondi soltanto la meta' destra.
 Se la fonte si interrompe, il tabellone conserva l'ultimo elenco ricevuto
 e segnala l'attesa quando smette di ricevere dati. Se chiudi la finestra
 sorgente, riavvia il programma per riprendere la lettura.

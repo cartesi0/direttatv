@@ -1,5 +1,12 @@
 # Cronologia delle modifiche
 
+## Schermo diviso
+
+- A sinistra, fino a sei dirette principali fisse, con priorità ai campionati fissati sulla sorgente e alle competizioni principali.
+- A destra, l’elenco completo con un massimo di otto partite per pagina e il numero di pagina in alto. La rotazione di 40 secondi interessa soltanto la metà destra.
+- Dimensioni delle righe costanti anche nei giorni affollati. Verificato un giro di 150 pagine con 1.200 incontri distinti.
+- Conservati l’aggiornamento ogni 10 secondi e gli avvisi gol con marcatore quando disponibile.
+
 ## Ordinamento per stato
 
 - Introdotte le sezioni In corso, In programma e Concluse, in quest’ordine.
@@ -30,5 +37,5 @@
 - Estratti 115 incontri e 32 competizioni dall’HTML fornito.
 - Creato il primo tabellone 16:9 con campionati, squadre, stemmi, orari, punteggi e stati. Passaggio iniziale dalla paginazione a una schermata unica su richiesta.
 
-La cronologia riassume il lavoro precedente all’importazione del progetto in GitHub.
+Le versioni precedenti all’importazione in GitHub sono riepilogate in questa cronologia.
 

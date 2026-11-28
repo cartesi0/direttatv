@@ -18,11 +18,21 @@ function mountBoard(root, snapshot, readLive, close) {
   title.append(make('h1', '', 'Risultati in diretta'), mode);
   const toolbar = make('div', 'tools');
   const matches = make('main', 'matches');
-  matches.setAttribute('aria-label', 'Incontri');
+  const priorityPanel = make('section', 'events-panel priority-panel');
+  const allPanel = make('section', 'events-panel all-panel');
+  const priorityBody = make('div', 'panel-events');
+  const allBody = make('div', 'panel-events');
+  const priorityHeader = make('div', 'panel-header');
+  const allHeader = make('div', 'panel-header');
+  const pageLabel = make('span', 'page-label');
+  priorityHeader.append(make('h2', '', 'Dirette principali'));
+  allHeader.append(make('h2', '', 'Tutti gli eventi'), pageLabel);
+  priorityPanel.append(priorityHeader, priorityBody);
+  allPanel.append(allHeader, allBody);
+  matches.append(priorityPanel, allPanel);
   const footer = make('footer');
   const summary = make('span');
-  const pageLabel = make('span', 'page-label');
-  footer.append(summary, pageLabel);
+  footer.append(summary);
   header.append(title, toolbar);
   layout.append(header, matches, footer);
   const goalLayer = make('aside', 'goal-layer');
@@ -74,7 +84,8 @@ function mountBoard(root, snapshot, readLive, close) {
 
   function eventCard(row) {
     const match = make('article', 'match');
-    match.dataset.live = row.live;
+    match.dataset.live = eventState(row) === 0;
+    match.dataset.eventId = row.id;
     const hasScore = [row.homeScore, row.awayScore].some(value => value && value !== '-');
     const score = make('div', 'score', hasScore ? (row.homeScore || '–') + ':' + (row.awayScore || '–') : '—');
     const detail = [row.stage, row.time].filter(Boolean).join(' · ');
@@ -155,7 +166,12 @@ function mountBoard(root, snapshot, readLive, close) {
       });
   }
 
-  const states = ['In corso', 'In programma', 'Concluse'];
+  const priorityLimit = 6;
+  const pageSize = 8;
+  const majorLeagues = new Map([
+    ['INGHILTERRA', /^Premier League(?:\s|$)/i], ['SPAGNA', /^LaLiga(?:\s|$)/i],
+    ['GERMANIA', /^Bundesliga(?:\s|$)/i], ['FRANCIA', /^Ligue 1(?:\s|$)/i]
+  ]);
 
   function eventState(row) {
     if (row.live || /^intervallo$/i.test(row.stage)) return 0;
@@ -164,148 +180,83 @@ function mountBoard(root, snapshot, readLive, close) {
     return 1;
   }
 
-  function groupEvents(events) {
+  function priorityRank(row) {
+    if (row.pinned) return 0;
+    if (row.region === 'ITALIA' && /^Serie [AB](?:\s|$)/i.test(row.league)) return 1;
+    if (row.region === 'EUROPA' && /^(?:Champions League|Europa League|Conference League)(?:\s|$)/i.test(row.league)) return 1;
+    return majorLeagues.get(row.region)?.test(row.league) ? 2 : 3;
+  }
+
+  function groupKey(row) {
+    return JSON.stringify([eventState(row), row.region, row.league]);
+  }
+
+  function sortMatches(events) {
     const groups = new Map();
     for (const row of events) {
-      const state = eventState(row);
-      const key = JSON.stringify([state, row.region, row.league]);
-      if (!groups.has(key)) {
-        groups.set(key, {key, state, region: row.region, league: row.league, events: [], index: groups.size});
-      }
-      groups.get(key).events.push(row);
+      const key = groupKey(row);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
     }
-    const ordered = [...groups.values()].sort((a, b) => a.state - b.state);
-    for (const group of ordered) {
-      if (group.state !== 1) continue;
-      const kickoff = row => row.time.match(/^\d{1,2}:\d{2}/)?.[0].padStart(5, '0') || '99:99';
-      group.events.sort((a, b) => kickoff(a).localeCompare(kickoff(b)));
-    }
-    return ordered;
+    const kickoff = row => row.time.match(/^\d{1,2}:\d{2}/)?.[0].padStart(5, '0') || '99:99';
+    return [...groups.values()]
+      .sort((a, b) => eventState(a[0]) - eventState(b[0]))
+      .flatMap(group => eventState(group[0]) === 1
+        ? group.sort((a, b) => kickoff(a).localeCompare(kickoff(b))) : group);
   }
 
-  function arrange(groups) {
-    const counts = states.map((_, state) => groups
-      .filter(group => group.state === state)
-      .reduce((sum, group) => sum + group.events.length, 0));
-    const visibleStates = counts.filter(Boolean);
-    const compact = visibleStates.length > 1 && visibleStates.every(count => count <= 7);
-    const sections = [];
-    for (const [state, count] of counts.entries()) {
-      if (!count) continue;
-      const matching = groups.filter(group => group.state === state);
-      const columns = compact ? 1 : Math.max(1, Math.min(4, matching.length,
-        Math.round(Math.sqrt((count + matching.length) / 8))));
-      const lanes = Array.from({length: columns}, () => ({groups: [], weight: 0}));
-      for (const group of [...matching].sort((a, b) => b.events.length - a.events.length)) {
-        const lane = lanes.reduce((shortest, candidate) => candidate.weight < shortest.weight ? candidate : shortest);
-        lane.groups.push(group);
-        lane.weight += group.events.length + 1.2;
+  function renderPanel(body, events, previous, emptyMessage) {
+    const chunk = document.createDocumentFragment();
+    let key = previous ? groupKey(previous) : null;
+    let section;
+    for (const row of events) {
+      const current = groupKey(row);
+      if (!section || current !== key) {
+        section = make('section', 'competition');
+        const heading = make('h3', 'league');
+        heading.title = [row.region, row.league].filter(Boolean).join(' · ');
+        const league = row.league + (!chunk.firstChild && current === key ? ' · segue' : '');
+        heading.append(make('span', 'league-name', league), make('span', 'region', row.region));
+        section.append(heading);
+        chunk.append(section);
+        key = current;
       }
-      const weight = 1.15 + Math.max(...lanes.map(lane => lane.weight));
-      sections.push({state, count, columns, lanes, weight});
+      section.append(eventCard(row));
     }
-    const height = compact
-      ? Math.max(...sections.map(section => section.weight))
-      : sections.reduce((sum, section) => sum + section.weight, 0);
-    const columns = compact ? sections.length : Math.max(1, ...sections.map(section => section.columns));
-    const unit = Math.min(5.2, 45.7 / Math.max(1, height));
-    const text = Math.min(2.15, unit * .61, 4.8 / columns);
-    return {sections, compact, unit, text};
+    if (!events.length) chunk.append(make('p', 'empty', emptyMessage));
+    body.textContent = '';
+    body.appendChild(chunk);
   }
 
-  function splitPages(groups, count) {
-    const events = groups.flatMap(group => group.events);
-    const groupEnds = [];
-    let end = 0;
-    for (const group of groups) {
-      end += group.events.length;
-      groupEnds.push(end);
-    }
-    const liveCount = groups.filter(group => group.state === 0)
-      .reduce((total, group) => total + group.events.length, 0);
-
-    const pages = [];
-    let start = 0;
-    function pageThrough(stop) {
-      const selection = groupEvents(events.slice(start, stop));
-      if (start > 0 && !groupEnds.includes(start)) selection[0].continued = true;
-      pages.push(arrange(selection));
-      start = stop;
-    }
-    for (let remaining = count; remaining > 1; remaining--) {
-      const target = (events.length - start) / remaining;
-      const ideal = start + Math.round(target);
-      const nearby = groupEnds.filter(boundary =>
-        boundary > start && boundary <= events.length - remaining + 1
-        && Math.abs(boundary - ideal) <= target * .2
-      );
-      const split = nearby.reduce((best, boundary) =>
-        Math.abs(boundary - ideal) < Math.abs(best - ideal) ? boundary : best, nearby[0] ?? ideal);
-      const dedicatedLive = start === 0 && count === 3 && liveCount >= target * .45
-        && liveCount <= target && arrange(groups.filter(group => group.state === 0)).text >= 1.28;
-      pageThrough(dedicatedLive ? liveCount : split);
-    }
-    pageThrough(events.length);
-    return pages;
+  let listedRows = [];
+  function renderPage() {
+    const offset = pageIndex * pageSize;
+    renderPanel(allBody, listedRows.slice(offset, offset + pageSize), listedRows[offset - 1], 'Nessun incontro da mostrare');
+    pageLabel.textContent = 'Pagina ' + (pageIndex + 1) + ' / ' + pageCount;
   }
 
   function render() {
-    const groups = groupEvents(rows);
-    let pages = [arrange(groups)];
-    for (let count = 2; count <= Math.min(3, rows.length) && pages.some(page => page.text < 1.28); count++) {
-      pages = splitPages(groups, count);
-    }
-    pageCount = pages.length;
+    const live = rows.filter(row => eventState(row) === 0);
+    const priority = live.sort((a, b) => priorityRank(a) - priorityRank(b)).slice(0, priorityLimit);
+    renderPanel(priorityBody, sortMatches(priority), null, 'Nessuna partita in corso');
+    listedRows = sortMatches(rows);
+    pageCount = Math.max(1, Math.ceil(listedRows.length / pageSize));
     pageIndex = Math.min(pageIndex, pageCount - 1);
+    renderPage();
+
     if (pageCount > 1 && !rotation) {
       rotation = setInterval(() => {
         pageIndex = (pageIndex + 1) % pageCount;
-        render();
-        if (matches.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          matches.animate([{opacity: .45, transform: 'translateY(7px)'}, {opacity: 1, transform: 'translateY(0)'}], 250);
+        renderPage();
+        if (allBody.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          allBody.animate([{opacity: .5, transform: 'translateY(6px)'}, {opacity: 1, transform: 'translateY(0)'}], 250);
         }
       }, 40000);
     } else if (pageCount === 1 && rotation) {
       clearInterval(rotation);
       rotation = undefined;
     }
-    const {sections, compact, unit, text} = pages[pageIndex];
-    matches.dataset.compact = String(compact);
-    matches.style.setProperty('--sections', sections.length || 1);
-    matches.style.setProperty('--unit', unit + 'cqw');
-    matches.style.setProperty('--text', text + 'cqw');
-
-    const chunk = document.createDocumentFragment();
-    for (const block of sections) {
-      const category = make('section', 'event-state');
-      category.dataset.state = String(block.state);
-      const categoryHeading = make('h2', 'state-heading', states[block.state]);
-      categoryHeading.append(make('span', 'state-count', String(block.count)));
-      const grid = make('div', 'league-grid');
-      grid.style.setProperty('--columns', block.columns);
-      for (const lane of block.lanes) {
-        const column = make('div', 'lane');
-        for (const group of lane.groups.sort((a, b) => a.index - b.index)) {
-          const section = make('section', 'competition');
-          const heading = make('h3', 'league');
-          heading.title = [group.region, group.league].filter(Boolean).join(' · ');
-          const league = group.league + (group.continued ? ' · segue' : '');
-          heading.append(make('span', 'league-name', league), make('span', 'region', group.region));
-          section.append(heading);
-          for (const row of group.events) section.append(eventCard(row));
-          column.append(section);
-        }
-        grid.append(column);
-      }
-      category.append(categoryHeading, grid);
-      chunk.append(category);
-    }
-    if (!rows.length) chunk.replaceChildren(make('p', 'empty', 'Nessun incontro presente nel DOM'));
-    matches.replaceChildren(chunk);
-    pageLabel.textContent = pageCount > 1 ? 'Pagina ' + (pageIndex + 1) + ' / ' + pageCount : '';
-    const liveCount = groups.filter(group => group.state === 0)
-      .reduce((total, group) => total + group.events.length, 0);
-    summary.textContent = rows.length + ' incontri  ·  ' + liveCount + (readLive ? ' in corso' : ' in corso alla cattura');
+    summary.textContent = rows.length + ' incontri  ·  ' + live.length + (readLive ? ' in corso' : ' in corso alla cattura');
   }
 
   const full = button('Schermo intero', async () => {
