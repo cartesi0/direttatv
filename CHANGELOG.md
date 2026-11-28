@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Colonna destra senza partite in programma
+
+- La colonna destra mostra gli incontri in corso e conclusi. Le partite non ancora iniziate restano fuori dal giro delle pagine.
+- Titolo e conteggio descrivono l’elenco effettivamente mostrato.
+
 ## Avvisi gol nella fascia superiore
 
 - Spostato l’avviso GOL! nella testata. La fascia mostra squadre, stemmi, punteggio e, se disponibile, marcatore e minuto.

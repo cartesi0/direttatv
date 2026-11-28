@@ -120,7 +120,7 @@ function mountBoard(root, snapshot, readLive, close) {
   const pageLabel = make('span', 'page-label');
   const livePageLabel = make('span', 'page-label');
   priorityHeader.append(make('h2', '', 'Dirette in corso'), livePageLabel);
-  allHeader.append(make('h2', '', 'Tutti gli eventi'), pageLabel);
+  allHeader.append(make('h2', '', 'In corso e concluse'), pageLabel);
   priorityPanel.append(priorityHeader, priorityBody);
   allPanel.append(allHeader, allBody);
   matches.append(priorityPanel, allPanel);
@@ -278,7 +278,7 @@ function mountBoard(root, snapshot, readLive, close) {
 
   function eventState(row) {
     if (row.live || /^intervallo$/i.test(row.stage)) return 0;
-    if (/^(finale|finita|terminata|dopo rigori|dopo supplementari|annullat|abbandonat|a tavolino|assegnat)/i.test(row.stage)) return 2;
+    if (/^(finale|finita|terminata|dopo rigori|dopo supplementari|abbandonat)/i.test(row.stage)) return 2;
     if (!row.time && !row.stage && /^\d+$/.test(row.homeScore) && /^\d+$/.test(row.awayScore)) return 2;
     return 1;
   }
@@ -301,11 +301,9 @@ function mountBoard(root, snapshot, readLive, close) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(row);
     }
-    const kickoff = row => row.time.match(/^\d{1,2}:\d{2}/)?.[0].padStart(5, '0') || '99:99';
     return [...groups.values()]
       .sort((a, b) => eventState(a[0]) - eventState(b[0]))
-      .flatMap(group => eventState(group[0]) === 1
-        ? group.sort((a, b) => kickoff(a).localeCompare(kickoff(b))) : group);
+      .flat();
   }
 
   function renderPanel(body, events, previous, emptyMessage) {
@@ -360,7 +358,7 @@ function mountBoard(root, snapshot, readLive, close) {
   let pages = [];
   function renderPage() {
     const page = pages[pageIndex];
-    renderPanel(allBody, page?.events || [], page ? listedRows[page.start - 1] : null, 'Nessun incontro da mostrare');
+    renderPanel(allBody, page?.events || [], page ? listedRows[page.start - 1] : null, 'Nessuna partita in corso o conclusa');
     pageLabel.textContent = 'Pagina ' + (pageIndex + 1) + ' / ' + pageCount;
   }
 
@@ -387,7 +385,7 @@ function mountBoard(root, snapshot, readLive, close) {
       clearInterval(liveRotation);
       liveRotation = undefined;
     }
-    listedRows = sortMatches(rows);
+    listedRows = sortMatches(rows.filter(row => eventState(row) !== 1));
     pages = packMatches(listedRows, pageLimit, allDimensions);
     pageCount = Math.max(1, pages.length);
     pageIndex = Math.min(pageIndex, pageCount - 1);
@@ -405,7 +403,7 @@ function mountBoard(root, snapshot, readLive, close) {
       clearInterval(rotation);
       rotation = undefined;
     }
-    summary.textContent = rows.length + ' incontri  ·  ' + live.length + (readLive ? ' in corso' : ' in corso alla cattura');
+    summary.textContent = listedRows.length + ' incontri  ·  ' + live.length + (readLive ? ' in corso' : ' in corso alla cattura');
   }
 
   const full = button('Schermo intero', async () => {
