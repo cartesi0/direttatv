@@ -1,5 +1,9 @@
 # Cronologia delle modifiche
 
+## Pagine a rotazione più rapida
+
+- Il cambio pagina avviene ogni 10 secondi a sinistra e ogni 20 secondi a destra. L’aggiornamento dei risultati resta a 10 secondi.
+
 ## Capienza fino a 20 dirette e 25 incontri
 
 - Ridotte righe e intestazioni per arrivare a venti dirette a sinistra e venticinque incontri per pagina a destra, in base allo spazio disponibile.

@@ -294,7 +294,7 @@ function mountBoard(root, snapshot, readLive, close) {
       liveRotation = setInterval(() => {
         livePageIndex = (livePageIndex + 1) % livePages.length;
         renderLivePage();
-      }, 15000);
+      }, 10000);
     } else if (livePages.length < 2 && liveRotation) {
       clearInterval(liveRotation);
       liveRotation = undefined;
@@ -312,7 +312,7 @@ function mountBoard(root, snapshot, readLive, close) {
         if (allBody.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           allBody.animate([{opacity: .5, transform: 'translateY(6px)'}, {opacity: 1, transform: 'translateY(0)'}], 250);
         }
-      }, 40000);
+      }, 20000);
     } else if (pageCount === 1 && rotation) {
       clearInterval(rotation);
       rotation = undefined;
