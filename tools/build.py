@@ -24,7 +24,7 @@ css = re.sub(r'(-?(?:\d+(?:\.\d+)?|\.\d+))cqw', r'calc(\1 * var(--screen-unit))'
 css = css.replace('.logo:has(img:not([hidden])) span', '.logo.loaded span')
 css = css.replace('.frame{width:', '.frame{align-items:center;justify-items:center;width:')
 app = app.replace("text +", "'calc(' + text +")
-app = app.replace("        image.src = url.href;", "        image.addEventListener('load', () => logo.classList.add('loaded'), {once: true});\n        image.src = url.href;")
+app = app.replace("      image.src = logoUrl;", "      image.addEventListener('load', () => logo.classList.add('loaded'), {once: true});\n      image.src = logoUrl;")
 
 app = app.replace("root.host : document.documentElement", "(root.host || document.documentElement) : document.documentElement")
 app = app.replace("  function refresh() {\n    const current = readLive();", """  let fetching = false;

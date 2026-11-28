@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Bandiere dei campionati
+
+- Aggiunta la bandiera del Paese (o l’icona dell’area per le competizioni internazionali) nelle intestazioni di entrambe le colonne.
+- Il nome dell’area rimane visibile quando l’immagine manca.
+
 ## Colonna destra senza partite in programma
 
 - La colonna destra mostra gli incontri in corso e conclusi. Le partite non ancora iniziate restano fuori dal giro delle pagine.

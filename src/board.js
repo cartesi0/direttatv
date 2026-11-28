@@ -62,22 +62,30 @@ function mountBoard(root, snapshot, readLive, close) {
     return control;
   }
 
+  function assetUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && ['static.flashscore.com', 'static.diretta.it'].includes(url.hostname)
+        ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
   function team(info, side) {
     const box = make('div', 'team ' + side);
     const initials = info.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
     const logo = make('div', 'logo');
     logo.setAttribute('aria-hidden', 'true');
     logo.append(make('span', '', initials));
-    try {
-      const url = new URL(info.logo);
-      if (url.protocol === 'https:' && ['static.flashscore.com', 'static.diretta.it'].includes(url.hostname)) {
-        const image = make('img');
-        image.alt = '';
-        image.addEventListener('error', () => { image.hidden = true; }, {once: true});
-        image.src = url.href;
-        logo.append(image);
-      }
-    } catch { /* Squadra senza stemma nel DOM. */ }
+    const logoUrl = assetUrl(info.logo);
+    if (logoUrl) {
+      const image = make('img');
+      image.alt = '';
+      image.addEventListener('error', () => { image.hidden = true; }, {once: true});
+      image.src = logoUrl;
+      logo.append(image);
+    }
     const name = make('span', 'team-name', info.name);
     name.title = info.name;
     box.append(logo, name);
@@ -223,7 +231,17 @@ function mountBoard(root, snapshot, readLive, close) {
         const heading = make('h3', 'league');
         heading.title = [row.region, row.league].filter(Boolean).join(' · ');
         const league = row.league + (!chunk.firstChild && current === key ? ' · segue' : '');
-        heading.append(make('span', 'league-name', league), make('span', 'region', row.region));
+        const region = make('span', 'league-region');
+        const flagUrl = assetUrl(row.flagUrl);
+        if (flagUrl) {
+          const flag = make('img', 'country-flag');
+          flag.alt = '';
+          flag.addEventListener('error', () => flag.remove(), {once: true});
+          flag.src = flagUrl;
+          region.append(flag);
+        }
+        region.append(make('span', 'region', row.region));
+        heading.append(make('span', 'league-name', league), region);
         section.append(heading);
         chunk.append(section);
         key = current;

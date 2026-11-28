@@ -15,7 +15,7 @@ button:hover,button:focus-visible{background:#3c3e44;outline:2px solid #ffdc50}
 .competition{min-width:0;border-radius:.22cqw;overflow:hidden;background:#1c1e22}
 .league{display:flex;justify-content:space-between;align-items:center;gap:.45em;height:var(--league-height);margin:0;padding:0 .45em;background:#ffda45;color:#171717;font-size:1.08em;line-height:1;font-weight:750}
 .league-name,.team-name,.status,.region{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.region{max-width:38%;color:#32302b;font-size:.73em;letter-spacing:.035em}
+.region{color:#32302b;font-size:.73em;letter-spacing:.035em}
 .match{display:grid;grid-template-columns:minmax(0,1fr) 3.1em minmax(0,1fr) 4.4em;align-items:center;gap:.28em;height:var(--row-height);min-width:0;padding:0 .4em;border-top:1px solid #3c3e43}
 .match:nth-of-type(even){background:#26282d}
 .match[data-live=true]{box-shadow:inset .14cqw 0 #ffda45;background:#222429}
@@ -71,3 +71,6 @@ header>.tools{flex-shrink:0}
 .all-panel .region{color:#f1f0eb}
 .panel-events .empty{margin:1cqw 0 0;text-align:left;font-size:1.4cqw}
 
+
+.league-region{display:flex;align-items:center;gap:.28cqw;min-width:0;max-width:38%}
+.country-flag{width:1.25cqw;height:.75cqw;object-fit:contain;flex-shrink:0}

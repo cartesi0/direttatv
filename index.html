@@ -23,7 +23,7 @@ button:hover,button:focus-visible{background:#3c3e44;outline:2px solid #ffdc50}
 .competition{min-width:0;border-radius:calc(.22 * var(--screen-unit));overflow:hidden;background:#1c1e22}
 .league{display:flex;justify-content:space-between;align-items:center;gap:.45em;height:var(--league-height);margin:0;padding:0 .45em;background:#ffda45;color:#171717;font-size:1.08em;line-height:1;font-weight:750}
 .league-name,.team-name,.status,.region{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.region{max-width:38%;color:#32302b;font-size:.73em;letter-spacing:.035em}
+.region{color:#32302b;font-size:.73em;letter-spacing:.035em}
 .match{display:grid;grid-template-columns:minmax(0,1fr) 3.1em minmax(0,1fr) 4.4em;align-items:center;gap:.28em;height:var(--row-height);min-width:0;padding:0 .4em;border-top:1px solid #3c3e43}
 .match:nth-of-type(even){background:#26282d}
 .match[data-live=true]{box-shadow:inset calc(.14 * var(--screen-unit)) 0 #ffda45;background:#222429}
@@ -79,6 +79,9 @@ header>.tools{flex-shrink:0}
 .all-panel .region{color:#f1f0eb}
 .panel-events .empty{margin:calc(1 * var(--screen-unit)) 0 0;text-align:left;font-size:calc(1.4 * var(--screen-unit))}
 
+
+.league-region{display:flex;align-items:center;gap:calc(.28 * var(--screen-unit));min-width:0;max-width:38%}
+.country-flag{width:calc(1.25 * var(--screen-unit));height:calc(.75 * var(--screen-unit));object-fit:contain;flex-shrink:0}
 
 .brand-logo{display:block;height:calc(3.65 * var(--screen-unit));width:auto}
 
@@ -155,23 +158,31 @@ function mountBoard(root, snapshot, readLive, close) {
     return control;
   }
 
+  function assetUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && ['static.flashscore.com', 'static.diretta.it'].includes(url.hostname)
+        ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
   function team(info, side) {
     const box = make('div', 'team ' + side);
     const initials = info.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
     const logo = make('div', 'logo');
     logo.setAttribute('aria-hidden', 'true');
     logo.append(make('span', '', initials));
-    try {
-      const url = new URL(info.logo);
-      if (url.protocol === 'https:' && ['static.flashscore.com', 'static.diretta.it'].includes(url.hostname)) {
-        const image = make('img');
-        image.alt = '';
-        image.addEventListener('error', () => { image.hidden = true; }, {once: true});
-        image.addEventListener('load', () => logo.classList.add('loaded'), {once: true});
-        image.src = url.href;
-        logo.append(image);
-      }
-    } catch { /* Squadra senza stemma nel DOM. */ }
+    const logoUrl = assetUrl(info.logo);
+    if (logoUrl) {
+      const image = make('img');
+      image.alt = '';
+      image.addEventListener('error', () => { image.hidden = true; }, {once: true});
+      image.addEventListener('load', () => logo.classList.add('loaded'), {once: true});
+      image.src = logoUrl;
+      logo.append(image);
+    }
     const name = make('span', 'team-name', info.name);
     name.title = info.name;
     box.append(logo, name);
@@ -317,7 +328,17 @@ function mountBoard(root, snapshot, readLive, close) {
         const heading = make('h3', 'league');
         heading.title = [row.region, row.league].filter(Boolean).join(' · ');
         const league = row.league + (!chunk.firstChild && current === key ? ' · segue' : '');
-        heading.append(make('span', 'league-name', league), make('span', 'region', row.region));
+        const region = make('span', 'league-region');
+        const flagUrl = assetUrl(row.flagUrl);
+        if (flagUrl) {
+          const flag = make('img', 'country-flag');
+          flag.alt = '';
+          flag.addEventListener('error', () => flag.remove(), {once: true});
+          flag.src = flagUrl;
+          region.append(flag);
+        }
+        region.append(make('span', 'region', row.region));
+        heading.append(make('span', 'league-name', league), region);
         section.append(heading);
         chunk.append(section);
         key = current;

@@ -34,5 +34,5 @@ Quando il download termina, apri `Avvia-tabellone.cmd` nella sottocartella. Per 
 - `index.html` è la pagina pronta da usare, generata a partire da `src/`. Dopo una modifica alla grafica o al comportamento del tabellone, rigenerala con `python tools/build.py`.
 - [Cronologia delle modifiche](CHANGELOG.md).
 
-DirettaTV dipende dall’elenco e dai dettagli che Diretta.it rende disponibili nel browser. La disponibilità degli stemmi e dei marcatori varia per partita e campionato.
+DirettaTV dipende dall’elenco e dai dettagli che Diretta.it rende disponibili nel browser. Le intestazioni mostrano la bandiera o l’icona dell’area pubblicata da Diretta.it, quando disponibile. La disponibilità degli stemmi e dei marcatori varia per partita e campionato.
 

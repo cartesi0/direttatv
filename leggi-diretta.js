@@ -23,14 +23,28 @@
       logo: image?.currentSrc || image?.src || ''
     };
   }
+  const flagsByClass = new Map();
+  function leagueFlag(header) {
+    const flag = header.querySelector('.headerLeague__flag');
+    if (!flag) return '';
+    const style = flag.className;
+    if (!flagsByClass.has(style)) {
+      const image = getComputedStyle(flag, '::before').backgroundImage;
+      flagsByClass.set(style, image.match(/^url\("([^"]+)"\)$/)?.[1] || '');
+    }
+    return flagsByClass.get(style);
+  }
+
   let league = '';
   let region = '';
+  let flagUrl = '';
   let pinned = false;
   const rows = new Map();
   for (const node of section.querySelectorAll('.headerLeague__wrapper, [data-event-row="true"]')) {
     if (node.matches('.headerLeague__wrapper')) {
       league = label(node, '.headerLeague__title-text');
       region = label(node, '.headerLeague__category-text');
+      flagUrl = leagueFlag(node);
       pinned = node.matches('[data-pinned="true"]') || Boolean(node.querySelector('[data-pinned="true"]'));
       continue;
     }
@@ -40,7 +54,7 @@
     const stage = label(node, '.event__stage');
     const id = node.id || [region, league, home.name, away.name].join('|');
     rows.set(id, {
-      id, league: league || 'Campionato', region, home, away, pinned,
+      id, league: league || 'Campionato', region, flagUrl, home, away, pinned,
       matchUrl: node.querySelector('a.eventRowLink, a[href*="/partita/calcio/"][href*="mid="]')?.href || '',
       homeScore: label(node, '.event__score--home'),
       awayScore: label(node, '.event__score--away'),
