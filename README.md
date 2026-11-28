@@ -13,7 +13,7 @@ Il tabellone è disponibile su [127.0.0.1:17866](http://127.0.0.1:17866/). Chrom
 
 ## Scaricare e aggiornare il programma
 
-Metti [Scarica-DirettaTV.bat](Scarica-DirettaTV.bat) nella cartella scelta e fai doppio clic. Lo script crea la sottocartella `direttatv` o aggiorna una copia esistente sul ramo `main`. Se Git manca, lo installa tramite WinGet o apre l’installer ufficiale di Git per Windows. Per il repository privato, accedi a GitHub con un account che ha accesso quando compare la richiesta.
+Metti [Scarica-DirettaTV.bat](Scarica-DirettaTV.bat) nella cartella scelta e fai doppio clic. Lo script crea la sottocartella `direttatv` o aggiorna una copia esistente sul ramo `main`. Se Git manca, lo installa tramite WinGet o apre l’installer ufficiale di Git per Windows. Il repository è pubblico e il download funziona senza accesso a GitHub. Se la cartella `direttatv` è occupata da un altro progetto, il BAT usa `direttatv-pubblico` e lascia intatta quella esistente.
 
 Quando il download termina, apri `Avvia-tabellone.cmd` nella sottocartella. Per aggiornare in seguito, esegui di nuovo lo stesso BAT. In caso di modifiche locali incompatibili con l’aggiornamento, Git si ferma e mostra il motivo.
 

@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Download pubblico senza accesso
+
+- Il BAT clona e aggiorna DirettaTV tramite l’indirizzo HTTPS pubblico, senza richiedere credenziali.
+- Riconosce le copie locali con indirizzi GitHub HTTPS e SSH. Se la cartella principale contiene altro, usa `direttatv-pubblico` e lascia la cartella esistente intatta.
+
 ## Download e aggiornamento da GitHub
 
 - Aggiunto `Scarica-DirettaTV.bat`, che installa Git se manca, clona il repository privato e aggiorna le copie già scaricate con avanzamento diretto del ramo `main`.

@@ -3,6 +3,10 @@ setlocal DisableDelayedExpansion
 set "REPO_URL=https://github.com/cartesi0/direttatv.git"
 set "TARGET=%~dp0direttatv"
 set "GIT_EXE="
+set "GIT_TERMINAL_PROMPT=0"
+set "GCM_INTERACTIVE=Never"
+set "GIT_ASKPASS="
+set "SSH_ASKPASS="
 
 call :find_git
 if defined GIT_EXE goto download
@@ -24,27 +28,37 @@ call :find_git
 if not defined GIT_EXE goto git_not_found
 
 :download
-if exist "%TARGET%\.git" goto update
-echo Scarico il repository privato DirettaTV. Se richiesto, accedi a GitHub.
-"%GIT_EXE%" clone --branch main "%REPO_URL%" "%TARGET%"
+call :check_target
+if not errorlevel 2 goto use_target
+echo La cartella direttatv esistente resta intatta. Uso direttatv-pubblico.
+set "TARGET=%~dp0direttatv-pubblico"
+call :check_target
+if errorlevel 2 goto folder_exists
+
+:use_target
+if errorlevel 1 goto update
+echo Scarico DirettaTV da GitHub senza accesso.
+"%GIT_EXE%" -c credential.helper= -c core.askPass= clone --branch main "%REPO_URL%" "%TARGET%"
 if errorlevel 1 goto git_failed
 goto success
 
 :update
-"%GIT_EXE%" -C "%TARGET%" config --get-regexp "^remote\.origin\.url$" "^(https://github\.com/|git@github\.com:)cartesi0/direttatv(\.git)?$" >nul
-if errorlevel 1 (
-  echo La cartella contiene un repository diverso. Usa un'altra cartella.
-  goto failed
-)
 powershell.exe -NoLogo -NoProfile -Command "$branch = & $env:GIT_EXE -C $env:TARGET symbolic-ref --quiet --short HEAD; if($branch -cne 'main'){exit 1}"
 if errorlevel 1 (
   echo La copia locale non si trova sul ramo main. Apri il ramo main o usa un'altra cartella.
   goto failed
 )
 echo Aggiorno DirettaTV da GitHub.
-"%GIT_EXE%" -C "%TARGET%" pull --ff-only origin main
+"%GIT_EXE%" -c credential.helper= -c core.askPass= -C "%TARGET%" pull --ff-only "%REPO_URL%" main
 if errorlevel 1 goto git_failed
 goto success
+
+:check_target
+if not exist "%TARGET%" exit /b 0
+if not exist "%TARGET%\.git" exit /b 2
+powershell.exe -NoLogo -NoProfile -Command "$origin = & $env:GIT_EXE -C $env:TARGET config --local --get remote.origin.url 2>$null; if($LASTEXITCODE -ne 0 -or $origin -notmatch '^(?:https://(?:[^/@\s]+@)?github\.com(?::443)?/|ssh://git@github\.com/|git@github\.com:)cartesi0/direttatv(?:\.git)?/?$'){exit 1}"
+if errorlevel 1 exit /b 2
+exit /b 1
 
 :find_git
 for /f "delims=" %%G in ('where.exe $PATH:git.exe 2^>nul') do if not defined GIT_EXE set "GIT_EXE=%%G"
@@ -63,14 +77,19 @@ goto failed
 echo Git non e' ancora disponibile. Riapri la finestra e lancia di nuovo questo file.
 goto failed
 
+:folder_exists
+echo Entrambe le cartelle esistono e non sono copie riconosciute di DirettaTV.
+echo Sposta questo BAT in una cartella diversa e riprova.
+goto failed
+
 :git_failed
-echo Operazione Git non riuscita. Controlla il messaggio sopra e l'accesso al repository.
+echo Operazione Git non riuscita. Controlla il messaggio sopra e la connessione a GitHub.
 goto failed
 
 :success
 echo.
 echo DirettaTV e' pronto in "%TARGET%".
-echo Per avviarlo, apri Avvia-tabellone.cmd nella cartella direttatv.
+echo Per avviarlo, apri il file Avvia-tabellone.cmd nella cartella indicata.
 if /i not "%~1"=="--no-pause" pause
 exit /b 0
 
