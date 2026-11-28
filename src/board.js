@@ -170,9 +170,9 @@ function mountBoard(root, snapshot, readLive, close) {
       });
   }
 
-  const priorityLimit = 10;
+  const priorityLimit = 13;
   const fixedLiveCount = 4;
-  const pageLimit = 14;
+  const pageLimit = 18;
   const panelCapacity = 43.2;
 
   function panelDimensions(panel) {

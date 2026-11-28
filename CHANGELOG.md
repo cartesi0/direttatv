@@ -1,5 +1,10 @@
 # Cronologia delle modifiche
 
+## Ancora più incontri sulle due metà
+
+- Portato il limite a tredici dirette a sinistra e diciotto incontri per pagina a destra, in base allo spazio occupato dai campionati.
+- Ridotta l’altezza di righe e intestazioni. Restano le quattro dirette prioritarie e i cambi pagina indipendenti.
+
 ## Più partite visibili a colpo d’occhio
 
 - Righe e intestazioni più compatte per mostrare fino a dieci dirette e fino a quattordici partite per pagina.
