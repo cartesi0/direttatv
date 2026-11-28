@@ -1,5 +1,9 @@
 # Cronologia delle modifiche
 
+## Download e aggiornamento da GitHub
+
+- Aggiunto `Scarica-DirettaTV.bat`, che installa Git se manca, clona il repository privato e aggiorna le copie già scaricate con avanzamento diretto del ramo `main`.
+
 ## Schermo diviso
 
 - A sinistra, fino a sei dirette principali fisse, con priorità ai campionati fissati sulla sorgente e alle competizioni principali.

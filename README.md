@@ -11,6 +11,12 @@ Tabellone locale di risultati calcistici per Windows, pensato per una TV da 40 p
 
 Il tabellone è disponibile su [127.0.0.1:17866](http://127.0.0.1:17866/). Chrome usa il secondo monitor quando è disponibile, altrimenti usa quello principale.
 
+## Scaricare e aggiornare il programma
+
+Metti [Scarica-DirettaTV.bat](Scarica-DirettaTV.bat) nella cartella scelta e fai doppio clic. Lo script crea la sottocartella `direttatv` o aggiorna una copia esistente sul ramo `main`. Se Git manca, lo installa tramite WinGet o apre l’installer ufficiale di Git per Windows. Per il repository privato, accedi a GitHub con un account che ha accesso quando compare la richiesta.
+
+Quando il download termina, apri `Avvia-tabellone.cmd` nella sottocartella. Per aggiornare in seguito, esegui di nuovo lo stesso BAT. In caso di modifiche locali incompatibili con l’aggiornamento, Git si ferma e mostra il motivo.
+
 ## Ordine e aggiornamenti
 
 - **Dirette principali, a sinistra.** Fino a sei partite in corso, intervallo incluso, raggruppate per campionato. La selezione privilegia i campionati fissati su Diretta.it, poi Serie A, Serie B e le principali coppe europee, quindi le principali leghe inglese, spagnola, tedesca e francese. A parità di priorità vale l’ordine della sorgente.
